@@ -10,6 +10,19 @@ class RentalTrackerDatabase extends Dexie {
       properties:
         'id, &normalizedTradeMeUrl, archived, rating, weeklyRent, createdAt, updatedAt',
     })
+    this.version(2)
+      .stores({
+        properties:
+          'id, &normalizedTradeMeUrl, archived, rating, weeklyRent, createdAt, updatedAt',
+      })
+      .upgrade((transaction) =>
+        transaction
+          .table<Property>('properties')
+          .toCollection()
+          .modify((property) => {
+            if (!property.contactStatus) property.contactStatus = 'not_contacted'
+          }),
+      )
   }
 }
 

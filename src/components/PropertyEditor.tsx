@@ -85,6 +85,7 @@ export function PropertyEditor({
         furnished,
         rating,
         favourite,
+        contactStatus: property?.contactStatus ?? 'not_contacted',
         viewingDate: combineViewingDate(viewingDate, viewingTime),
         applicationDate: applicationDate || null,
         notes: notes.trim(),
