@@ -55,6 +55,10 @@ function isValidExportedProperty(value: unknown): value is ExportedProperty {
     property.rating >= 0 &&
     property.rating <= 5 &&
     typeof property.favourite === 'boolean' &&
+    (property.contactStatus === undefined ||
+      property.contactStatus === 'not_contacted' ||
+      property.contactStatus === 'contacted' ||
+      property.contactStatus === 'no_reply') &&
     (typeof property.viewingDate === 'string' || property.viewingDate === null) &&
     (typeof property.applicationDate === 'string' || property.applicationDate === null) &&
     typeof property.notes === 'string' &&
@@ -100,6 +104,7 @@ export function deserializeProperties(exportData: RentalTrackerExport): Property
       ...rest,
       id,
       rating: Math.round(rest.rating),
+      contactStatus: exported.contactStatus ?? 'not_contacted',
       normalizedTradeMeUrl,
       coverImage: coverImage ? dataUrlToBlob(coverImage) : undefined,
       createdAt: rest.createdAt || now,

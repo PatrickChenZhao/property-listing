@@ -19,6 +19,7 @@ function property(
     furnished: false,
     rating,
     favourite: false,
+    contactStatus: 'not_contacted',
     viewingDate: null,
     applicationDate: null,
     notes: '',

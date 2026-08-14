@@ -1,3 +1,5 @@
+export type ContactStatus = 'not_contacted' | 'contacted' | 'no_reply'
+
 export interface Property {
   id: string
   address: string
@@ -9,6 +11,7 @@ export interface Property {
   furnished: boolean
   rating: number
   favourite: boolean
+  contactStatus: ContactStatus
   viewingDate: string | null
   applicationDate: string | null
   notes: string
@@ -28,8 +31,9 @@ export type PropertyChanges = Partial<
 >
 
 export interface ExportedProperty
-  extends Omit<Property, 'coverImage' | 'normalizedTradeMeUrl'> {
+  extends Omit<Property, 'coverImage' | 'normalizedTradeMeUrl' | 'contactStatus'> {
   coverImage: string | null
+  contactStatus?: ContactStatus
 }
 
 export interface RentalTrackerExport {

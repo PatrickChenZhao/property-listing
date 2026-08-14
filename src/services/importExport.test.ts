@@ -19,6 +19,7 @@ const property: Property = {
   furnished: false,
   rating: 4,
   favourite: true,
+  contactStatus: 'contacted',
   viewingDate: '2026-08-10T02:30:00.000Z',
   applicationDate: '2026-08-12',
   notes: 'Bright living room.',
@@ -48,6 +49,7 @@ describe('Rental Tracker import/export', () => {
     expect(restored.address).toBe(property.address)
     expect(restored.weeklyRent).toBe(property.weeklyRent)
     expect(restored.rating).toBe(property.rating)
+    expect(restored.contactStatus).toBe('contacted')
     expect(restored.viewed).toBe(true)
     expect(restored.applicationDate).toBe(property.applicationDate)
     expect(restored.coverImage?.type).toBe('image/jpeg')

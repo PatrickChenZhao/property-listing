@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, SearchX } from 'lucide-react'
+import { Heart, List, Plus, SearchX } from 'lucide-react'
 import { ArchivedSection } from './components/ArchivedSection'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { Header } from './components/Header'
@@ -35,6 +35,7 @@ function App() {
     deleteProperty,
   } = useProperties()
   const [search, setSearch] = useState('')
+  const [collection, setCollection] = useState<'all' | 'favourites'>('all')
   const [editorOpen, setEditorOpen] = useState(false)
   const [editingProperty, setEditingProperty] = useState<Property | undefined>()
   const [importOpen, setImportOpen] = useState(false)
@@ -54,13 +55,21 @@ function App() {
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
   const normalizedSearch = search.trim().toLowerCase()
-  const filtered = useMemo(
-    () =>
-      normalizedSearch
-        ? properties.filter((property) => property.address.toLowerCase().includes(normalizedSearch))
-        : properties,
-    [normalizedSearch, properties],
+  const favouriteCount = properties.reduce(
+    (count, property) => count + (property.favourite ? 1 : 0),
+    0,
   )
+  const filtered = useMemo(() => {
+    const collectionProperties =
+      collection === 'favourites'
+        ? properties.filter((property) => property.favourite)
+        : properties
+    return normalizedSearch
+      ? collectionProperties.filter((property) =>
+          property.address.toLowerCase().includes(normalizedSearch),
+        )
+      : collectionProperties
+  }, [collection, normalizedSearch, properties])
   const activeProperties = filtered.filter((property) => !property.archived)
   const archivedProperties = filtered.filter((property) => property.archived)
 
@@ -180,6 +189,8 @@ function App() {
   }
 
   const noSearchResults = Boolean(normalizedSearch) && filtered.length === 0
+  const noFavourites =
+    collection === 'favourites' && !normalizedSearch && favouriteCount === 0
 
   return (
     <div className="app-shell">
@@ -193,7 +204,29 @@ function App() {
       />
 
       <main className="main-content">
-        {!loading && properties.length > 0 && !noSearchResults && (
+        <nav className="collection-tabs" aria-label="Property collections">
+          <button
+            type="button"
+            className={collection === 'all' ? 'active' : ''}
+            aria-current={collection === 'all' ? 'page' : undefined}
+            onClick={() => setCollection('all')}
+          >
+            <List size={16} /> All Properties
+            <span>{properties.length}</span>
+          </button>
+          <button
+            type="button"
+            className={collection === 'favourites' ? 'active favourite-tab' : 'favourite-tab'}
+            aria-current={collection === 'favourites' ? 'page' : undefined}
+            onClick={() => setCollection('favourites')}
+          >
+            <Heart size={16} fill={collection === 'favourites' ? 'currentColor' : 'none'} />
+            Special Favourites
+            <span>{favouriteCount}</span>
+          </button>
+        </nav>
+
+        {!loading && properties.length > 0 && !noSearchResults && !noFavourites && (
           <div className="list-heading">
             <span>{activeProperties.length} active {activeProperties.length === 1 ? 'property' : 'properties'}</span>
             <span>Rating ↓ · Rent ↑ · Newest added</span>
@@ -219,6 +252,15 @@ function App() {
             <h2>No matching properties</h2>
             <p>No saved address matches “{search.trim()}”.</p>
             <button type="button" className="button secondary" onClick={() => setSearch('')}>Clear search</button>
+          </section>
+        ) : noFavourites ? (
+          <section className="empty-state favourites-empty">
+            <Heart size={30} aria-hidden="true" />
+            <h2>No special favourites yet</h2>
+            <p>Click the heart on a property to add it to this section.</p>
+            <button type="button" className="button secondary" onClick={() => setCollection('all')}>
+              View all properties
+            </button>
           </section>
         ) : (
           <>

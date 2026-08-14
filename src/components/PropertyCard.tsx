@@ -4,10 +4,13 @@ import {
   Armchair,
   CarFront,
   Check,
+  CircleCheckBig,
+  Clock3,
   ExternalLink,
   EyeOff,
   Heart,
   Pencil,
+  PhoneOff,
   RotateCcw,
   Trash2,
 } from 'lucide-react'
@@ -16,6 +19,18 @@ import { formatDate, formatViewingDate } from '../utils/dateFormat'
 import { getGoogleMapsUrl } from '../utils/googleMaps'
 import { InlineNotes } from './InlineNotes'
 import { RatingStars } from './RatingStars'
+
+const contactStatusDetails = {
+  not_contacted: { label: '未联系', icon: PhoneOff },
+  contacted: { label: '已联系未回复', icon: Clock3 },
+  no_reply: { label: '已完成', icon: CircleCheckBig },
+} as const
+
+const nextContactStatus = {
+  not_contacted: 'contacted',
+  contacted: 'no_reply',
+  no_reply: 'not_contacted',
+} as const
 
 interface PropertyCardProps {
   property: Property
@@ -38,6 +53,9 @@ export function PropertyCard({
   onRestore,
   onDelete,
 }: PropertyCardProps) {
+  const contactStatus = property.contactStatus ?? 'not_contacted'
+  const contactDetails = contactStatusDetails[contactStatus]
+  const ContactIcon = contactDetails.icon
   const imageUrl = useMemo(
     () => (property.coverImage ? URL.createObjectURL(property.coverImage) : ''),
     [property.coverImage],
@@ -124,6 +142,16 @@ export function PropertyCard({
             <Heart size={23} fill={property.favourite ? 'currentColor' : 'none'} />
           </button>
           <RatingStars value={property.rating} onChange={(rating) => void onUpdate({ rating })} compact />
+          <button
+            type="button"
+            className={`contact-status-button ${contactStatus.replace('_', '-')}`}
+            onClick={() => void onUpdate({ contactStatus: nextContactStatus[contactStatus] })}
+            aria-label={`Contact status: ${contactDetails.label}. Click to change.`}
+            title="Click to change contact status"
+          >
+            <ContactIcon size={14} aria-hidden="true" />
+            {contactDetails.label}
+          </button>
         </div>
 
         <div className="card-actions">
